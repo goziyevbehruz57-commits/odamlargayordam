@@ -1,34 +1,37 @@
-# Telegram bot — majburiy obuna va guruh ogohlantirish
+# Odamlarga yordam — Telegram bot
 
-Loyiha PHP 8.1+ va SQLite asosidagi Telegram webhook botidir.
+Bot PHP'dan JavaScript'ga o'tkazildi: Cloudflare Workers webhook + Cloudflare D1 ma'lumotlar bazasi.
 
-## Fayllar
-- `bot/index.php` — botning asosiy kodi.
-- `bot/bot.sqlite` — ishga tushganda avtomatik yaratiladigan ma'lumotlar bazasi (GitHub'ga joylanmaydi).
+## Funksiyalar
+- Majburiy kanal/guruh obunasini tekshirish
+- Guruhdagi yangi xabarlarni kuzatish va obuna bo'lmaganlarga ogohlantirish
+- Har bir foydalanuvchi/guruh uchun 30 daqiqalik ogohlantirish oralig'i
+- Admin panel: majburiy chat qo'shish/o'chirish, 4 ta post matnini tahrirlash, reklama, statistika va yordam
+- Barcha sozlamalar va holatlar D1 bazasida saqlanadi
 
-## Muhim
-GitHub kodni saqlaydi, lekin PHP webhook botini 24/7 ishga tushirmaydi. Bot uchun HTTPS manzilli PHP 8.1+ hosting va yozish mumkin bo'lgan doimiy disk kerak. GitHub Pages PHP'ni qo'llamaydi. (GitHub hujjati: https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site)
+## Joylashuv
+- `worker/src/index.js` — botning JavaScript kodi
+- `worker/schema.sql` — D1 jadvallari
+- `worker/wrangler.toml` — Cloudflare Worker konfiguratsiyasi
 
-## Hostingda kerak bo'ladigan sozlamalar
-- `BOT_TOKEN` — BotFather orqali olingan yangi token. Uni GitHub fayliga yoki chatga yozmang.
-- `OWNER_ID` — admin Telegram ID. Standart qiymat: `9046532648`.
-- `WEBHOOK_SECRET` — webhook uchun maxfiy tasodifiy qiymat (kamida 32 belgi).
-- `DB_FILE` — ixtiyoriy SQLite fayl yo'li.
+## Ishga tushirish uchun zarur bir martalik ulash
+GitHub kodni saqlaydi; Cloudflare Workers webhookni qabul qiladi va kodni GitHub'dan avtomatik deploy qilishi mumkin.
 
-PHP kengaytmalari: `curl`, `pdo_sqlite`, `mbstring`.
+1. Cloudflare hisobiga kiring: https://dash.cloudflare.com/
+2. Workers & Pages → Create application → GitHub orqali `odamlargayordam` repozitoriyasini ulang.
+3. Project root directory sifatida `worker` ni belgilang va deploy qiling.
+4. Cloudflare D1 bo'limida `odamlargayordam-db` nomli database yarating.
+5. Database ID ni `worker/wrangler.toml` dagi `database_id` o'rniga yozib GitHub'ga commit qiling. Keyin qayta deploy qiling.
+6. D1 → Console bo'limida `worker/schema.sql` faylining SQL kodini bir marta ishga tushiring.
+7. Worker → Settings → Variables and Secrets bo'limida:
+   - `BOT_TOKEN` — BotFather bergan yangi bot tokeni (Secret)
+   - `WEBHOOK_SECRET` — o'zingiz yaratgan tasodifiy 32–64 belgili maxfiy qiymat (Secret)
+   - `OWNER_ID` — `9046532648` (Text)
+8. Worker URL manzilingiz `https://<worker-nomi>.<account>.workers.dev` ko'rinishida bo'ladi. Webhookni Telegram Bot API `setWebhook` metodi orqali shu URL + `/telegram-webhook` ga o'rnating; `secret_token` qiymati `WEBHOOK_SECRET` bilan bir xil bo'lsin.
+9. BotFather → `/setprivacy` → Disable. Botni majburiy kanallarga/guruhlarga administrator qilib qo'shing.
 
-## Webhook
-Hosting URL'ingiz, masalan, `https://example.com/bot/index.php` bo'lsa, Telegram Bot API `setWebhook` metodida:
-- `url`: hostingdagi shu HTTPS URL
-- `secret_token`: `WEBHOOK_SECRET` bilan aynan bir xil qiymat
-
-Webhook o'rnatilgach, `getWebhookInfo` orqali holatini tekshiring.
-
-## Ishga tushirish
-1. Bot tokenini avvalgi oshkor bo'lgan token o'rniga BotFather'da yangilang.
-2. Hostingda yuqoridagi environment variables'ni kiriting.
-3. Botni majburiy kanal/guruhlarga administrator qilib qo'shing.
-4. BotFather'da guruh xabarlarini kuzatish uchun Privacy Mode'ni o'chiring.
-5. Webhookni o'rnating va Telegram'da botga `/start` yuboring.
-
-Bot xabarni o'chirmaydi yoki foydalanuvchining yozish huquqini cheklamaydi; u sozlangan ogohlantirish xabarlarini yuboradi.
+## Muhim eslatmalar
+- PHP kodi olib tashlandi; bot JavaScript Worker'da ishlaydi.
+- Workers Free rejasi hozir kuniga 100,000 so'rovni o'z ichiga oladi; D1 ham bepul limitlarga ega. Limit oshsa, ayrim so'rovlar vaqtincha bajarilmaydi.
+- Bot xabarlarni o'chirmaydi yoki yozish huquqini cheklamaydi; faqat ogohlantirish yuboradi.
+- Eski bot tokeni chatda oshkor bo'lgan. Uni BotFather orqali bekor qilib, yangisini ishlating. Tokenni chatga yoki GitHub kodiga yozmang.
