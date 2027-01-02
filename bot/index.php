@@ -21,15 +21,17 @@ declare(strict_types=1);
  * foydalanuvchiga alohida, aniq ogohlantirish yuboradi.
  */
 
-define('BOT_TOKEN', getenv('BOT_TOKEN') ?: '');
-define('OWNER_ID', (int)(getenv('ADMIN_ID') ?: '0')); // Telegram numeric user ID.
-define('WEBHOOK_SECRET', getenv('WEBHOOK_SECRET') ?: '');
-const DB_FILE = __DIR__ . '/bot.sqlite';
-const COOLDOWN_SECONDS = 1800; // Bir foydalanuvchiga takroriy ogohlantirish oralig'i.
+// Maxfiy sozlamalar faqat hosting environment variables orqali olinadi.
+define('BOT_TOKEN', (string)(getenv('BOT_TOKEN') ?: ''));
+define('OWNER_ID', (int)(getenv('OWNER_ID') ?: '9046532648'));
+define('WEBHOOK_SECRET', (string)(getenv('WEBHOOK_SECRET') ?: ''));
+define('DB_FILE', (string)(getenv('DB_FILE') ?: (__DIR__ . '/bot.sqlite')));
+const COOLDOWN_SECONDS = 1800;
 const MAX_POSTS = 4;
 
-if (BOT_TOKEN === '' || OWNER_ID <= 0) {
-    // Sozlanmagan bo'lsa, Telegramga so'rov yubormaymiz.
+if (BOT_TOKEN === '' || OWNER_ID <= 0 || WEBHOOK_SECRET === '') {
+    http_response_code(503);
+    exit('Bot sozlanmagan: BOT_TOKEN, OWNER_ID va WEBHOOK_SECRET talab qilinadi.');
 }
 
 function db(): PDO {
@@ -100,7 +102,7 @@ function setSetting(string $key, string $value): void {
 }
 
 function tg(string $method, array $params = []): array {
-    if (BOT_TOKEN === 'BOT_TOKEN_BU_YERGA') {
+    if (BOT_TOKEN === '') {
         return ['ok' => false, 'description' => 'BOT_TOKEN sozlanmagan'];
     }
     $url = 'https://api.telegram.org/bot' . BOT_TOKEN . '/' . $method;
@@ -482,7 +484,12 @@ function handleGroupMessage(array $message): void {
 }
 
 function runBot(): void {
-    if (WEBHOOK_SECRET !== '' && isset($_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN'])) {
+    if (WEBHOOK_SECRET === '') {
+        http_response_code(503);
+        echo 'Webhook secret sozlanmagan';
+        return;
+    }
+    if (isset($_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN'])) {
         $received = (string)$_SERVER['HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN'];
         if (!hash_equals(WEBHOOK_SECRET, $received)) {
             http_response_code(403);
