@@ -1,0 +1,28 @@
+CREATE TABLE IF NOT EXISTS required_chats (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  chat_id TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  link TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'channel',
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS user_state (
+  user_id INTEGER PRIMARY KEY,
+  state TEXT NOT NULL,
+  payload TEXT NOT NULL DEFAULT '',
+  updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS cooldowns (
+  chat_id TEXT NOT NULL,
+  user_id INTEGER NOT NULL,
+  sent_at INTEGER NOT NULL,
+  PRIMARY KEY(chat_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS stats (
+  key TEXT PRIMARY KEY,
+  value INTEGER NOT NULL DEFAULT 0
+);
