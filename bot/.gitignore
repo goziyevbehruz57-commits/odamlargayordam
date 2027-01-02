@@ -1,0 +1,4 @@
+bot.sqlite
+bot.sqlite-shm
+bot.sqlite-wal
+*.log
