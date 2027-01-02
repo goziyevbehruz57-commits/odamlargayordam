@@ -21,9 +21,9 @@ declare(strict_types=1);
  * foydalanuvchiga alohida, aniq ogohlantirish yuboradi.
  */
 
-const BOT_TOKEN = getenv('BOT_TOKEN') ?: '';
-const OWNER_ID = (int)(getenv('ADMIN_ID') ?: '0'); // Telegram numeric user ID.
-const WEBHOOK_SECRET = getenv('WEBHOOK_SECRET') ?: '';
+define('BOT_TOKEN', getenv('BOT_TOKEN') ?: '');
+define('OWNER_ID', (int)(getenv('ADMIN_ID') ?: '0')); // Telegram numeric user ID.
+define('WEBHOOK_SECRET', getenv('WEBHOOK_SECRET') ?: '');
 const DB_FILE = __DIR__ . '/bot.sqlite';
 const COOLDOWN_SECONDS = 1800; // Bir foydalanuvchiga takroriy ogohlantirish oralig'i.
 const MAX_POSTS = 4;
